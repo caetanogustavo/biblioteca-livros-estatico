@@ -1,0 +1,43 @@
+# dependencies
+/node_modules
+/npm-debug.log*
+/yarn-debug.log*
+/yarn-error.log*
+
+# production
+/dist
+
+# misc
+.DS_Store
+.env
+.env.*
+
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Angular build artifacts
+/.angular
+
+# TypeScript
+*.tsbuildinfo
+
+# Logs
+logs
+*.log
+
+# Optional npm cache directory
+.npm
+
+# Mac
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# Local environment files
+src/environments/environment*.ts

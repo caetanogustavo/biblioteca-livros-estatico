@@ -1,0 +1,143 @@
+<main class="app-shell">
+  <header class="topbar">
+    <h1>Cadastro de Livros</h1>
+  </header>
+
+  <ul class="nav nav-pills gap-2 mb-3">
+    <li class="nav-item"><button class="nav-link" [class.active]="aba === 'livros'" (click)="aba = 'livros'">Livros</button></li>
+    <li class="nav-item"><button class="nav-link" [class.active]="aba === 'autores'" (click)="aba = 'autores'">Autores</button></li>
+    <li class="nav-item"><button class="nav-link" [class.active]="aba === 'assuntos'" (click)="aba = 'assuntos'">Assuntos</button></li>
+    <li class="nav-item"><button class="nav-link" [class.active]="aba === 'relatorio'" (click)="aba = 'relatorio'">Relatório</button></li>
+  </ul>
+
+  <div class="alert alert-success" *ngIf="mensagem">{{ mensagem }}</div>
+
+  <section class="panel" *ngIf="aba === 'livros'">
+    <form class="row g-3 mb-4" (ngSubmit)="salvarLivro()">
+      <div class="col-md-5">
+        <label class="form-label">Título</label>
+        <input class="form-control" name="titulo" [(ngModel)]="livroForm.titulo" required maxlength="40">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Editora</label>
+        <input class="form-control" name="editora" [(ngModel)]="livroForm.editora" required maxlength="40">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Edição</label>
+        <input class="form-control" type="number" name="edicao" [(ngModel)]="livroForm.edicao" required min="1" max="9999">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Ano</label>
+        <input class="form-control" name="anoPublicacao" [(ngModel)]="livroForm.anoPublicacao" required maxlength="4">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Valor</label>
+        <input
+          class="form-control"
+          type="text"
+          inputmode="numeric"
+          name="valor"
+          [ngModel]="valorFormatado"
+          (ngModelChange)="atualizarValor($event)"
+          (keydown)="permitirSomenteNumeros($event)"
+          (blur)="formatarValor()"
+          maxlength="14"
+          required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Autores</label>
+        <select class="form-select" name="autoresIds" [(ngModel)]="livroForm.autoresIds" multiple required>
+          <option *ngFor="let autor of autores" [ngValue]="autor.codAu">{{ autor.nome }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Assuntos</label>
+        <select class="form-select" name="assuntosIds" [(ngModel)]="livroForm.assuntosIds" multiple required>
+          <option *ngFor="let assunto of assuntos" [ngValue]="assunto.codAs">{{ assunto.descricao }}</option>
+        </select>
+      </div>
+      <div class="col-md-1 d-flex align-items-end">
+        <button class="btn btn-primary w-100" type="submit">Salvar</button>
+      </div>
+    </form>
+
+    <table class="table table-striped align-middle">
+      <thead>
+        <tr>
+          <th>Titulo</th>
+          <th>Autores</th>
+          <th>Assuntos</th>
+          <th>Editora</th>
+          <th>Ano</th>
+          <th>Valor</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let livro of livros">
+          <td>{{ livro.titulo }}</td>
+          <td>{{ nomesAutores(livro) }}</td>
+          <td>{{ nomesAssuntos(livro) }}</td>
+          <td>{{ livro.editora }}</td>
+          <td>{{ livro.anoPublicacao }}</td>
+          <td>{{ livro.valor | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary me-2" (click)="editarLivro(livro)">Editar</button>
+            <button class="btn btn-sm btn-outline-danger" (click)="removerLivro(livro.codl)">Excluir</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel" *ngIf="aba === 'autores'">
+    <form class="row g-3 mb-4" (ngSubmit)="salvarAutor()">
+      <div class="col-md-10">
+        <label class="form-label">Nome</label>
+        <input class="form-control" name="nome" [(ngModel)]="autorForm.nome" required maxlength="40">
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-primary w-100" type="submit">Salvar</button>
+      </div>
+    </form>
+    <table class="table table-striped">
+      <tbody>
+        <tr *ngFor="let autor of autores">
+          <td>{{ autor.nome }}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary me-2" (click)="editarAutor(autor)">Editar</button>
+            <button class="btn btn-sm btn-outline-danger" (click)="removerAutor(autor.codAu)">Excluir</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel" *ngIf="aba === 'assuntos'">
+    <form class="row g-3 mb-4" (ngSubmit)="salvarAssunto()">
+      <div class="col-md-10">
+        <label class="form-label">Descrição</label>
+        <input class="form-control" name="descricao" [(ngModel)]="assuntoForm.descricao" required maxlength="20">
+      </div>
+      <div class="col-md-2 d-flex align-items-end">
+        <button class="btn btn-primary w-100" type="submit">Salvar</button>
+      </div>
+    </form>
+    <table class="table table-striped">
+      <tbody>
+        <tr *ngFor="let assunto of assuntos">
+          <td>{{ assunto.descricao }}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary me-2" (click)="editarAssunto(assunto)">Editar</button>
+            <button class="btn btn-sm btn-outline-danger" (click)="removerAssunto(assunto.codAs)">Excluir</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel" *ngIf="aba === 'relatorio'">
+    <h2 class="h5 mb-3">Livros por autor</h2>
+    <button class="btn btn-primary" (click)="abrirRelatorio()">Gerar PDF</button>
+  </section>
+</main>
